@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Арабский диалог">
+<meta name="theme-color" content="#f8f5ef">
+<title>Арабский диалог — Магазин</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600&family=Rubik:wght@300;400;500&display=swap');
+
+:root {
+  --bg: #f8f5ef;
+  --card: #ffffff;
+  --border: #e2ddd4;
+  --text: #1a1714;
+  --muted: #7a7268;
+  --hint: #b0a99e;
+  --seller: #0a5c42;
+  --seller-bg: #e8f5ef;
+  --student: #1a4a8a;
+  --student-bg: #e8eef8;
+  --accent: #c4783a;
+  --accent-bg: #fdf0e6;
+  --success: #0a5c42;
+  --success-bg: #e8f5ef;
+  --danger: #8b2020;
+  --danger-bg: #fde8e8;
+  --chip-bg: #f0ece5;
+  --chip-text: #5a5248;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Rubik', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 100vh;
+  overscroll-behavior: none;
+}
+
+.app-header {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 16px 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.app-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-bottom: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tabs {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+
+.tab {
+  flex: 0 0 auto;
+  padding: 10px 16px;
+  font-family: 'Rubik', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  margin-bottom: -1px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 500;
+}
+
+.content {
+  padding: 16px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.sec { display: none; }
+.sec.on { display: block; }
+
+/* Dialog */
+.line {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow);
+}
+
+.spk-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 20px;
+  margin-bottom: 8px;
+  letter-spacing: 0.03em;
+}
+.spk-badge.seller { background: var(--seller-bg); color: var(--seller); }
+.spk-badge.student { background: var(--student-bg); color: var(--student); }
+
+.ar {
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: 20px;
+  direction: rtl;
+  text-align: right;
+  line-height: 1.8;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.chip {
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  background: var(--chip-bg);
+  color: var(--chip-text);
+  border: 1px solid var(--border);
+}
+
+.tr-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.tr-text {
+  flex: 1;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border);
+  min-height: 34px;
+  transition: background 0.15s;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.tr-text.hidden {
+  color: transparent;
+  background: var(--bg);
+  user-select: none;
+}
+.tr-text.hidden::after {
+  content: "нажмите чтобы показать перевод";
+  color: var(--hint);
+  font-size: 11px;
+  position: absolute;
+  left: 8px;
+}
+.tr-text.shown {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.speak-btn {
+  font-family: 'Rubik', sans-serif;
+  font-size: 12px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  transition: all 0.15s;
+}
+.speak-btn:active { transform: scale(0.97); }
+.speak-btn.speaking { background: var(--success-bg); border-color: var(--seller); color: var(--seller); }
+
+/* Flashcards */
+.card-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+.fcard {
+  width: 100%;
+  min-height: 220px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.5rem;
+  cursor: pointer;
+  text-align: center;
+  transition: transform 0.1s;
+  user-select: none;
+}
+.fcard:active { transform: scale(0.99); }
+
+.fcard-speaker {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 2px 10px;
+  border-radius: 20px;
+  margin-bottom: 14px;
+}
+.fcard-speaker.seller { background: var(--seller-bg); color: var(--seller); }
+.fcard-speaker.student { background: var(--student-bg); color: var(--student); }
+
+.fcard-ar {
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: 24px;
+  direction: rtl;
+  line-height: 1.8;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.fcard-hint { font-size: 12px; color: var(--hint); }
+
+.fcard-tr {
+  font-size: 15px;
+  color: var(--muted);
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  width: 100%;
+  text-align: center;
+}
+
+.fcard-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.card-controls {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  align-items: center;
+}
+.card-controls button {
+  flex: 1;
+  font-family: 'Rubik', sans-serif;
+  font-size: 14px;
+  padding: 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.card-controls button:active { background: var(--bg); }
+.card-ctr {
+  font-size: 13px;
+  color: var(--muted);
+  min-width: 52px;
+  text-align: center;
+}
+
+/* Build */
+.build-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.build-ar {
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: 18px;
+  direction: rtl;
+  text-align: right;
+  line-height: 1.8;
+  color: var(--text);
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.build-zone {
+  min-height: 46px;
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+  background: var(--bg);
+}
+.build-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.bchip {
+  font-family: 'Rubik', sans-serif;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--card);
+  cursor: pointer;
+  color: var(--text);
+  transition: all 0.12s;
+}
+.bchip:active { transform: scale(0.97); }
+.bchip.in-zone { background: var(--chip-bg); color: var(--chip-text); cursor: pointer; }
+.bchip.hidden { visibility: hidden; }
+
+.build-actions { display: flex; gap: 8px; margin-bottom: 8px; }
+.build-actions button {
+  font-family: 'Rubik', sans-serif;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+}
+.build-actions .check-btn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  font-weight: 500;
+}
+.build-feedback {
+  font-size: 13px;
+  min-height: 20px;
+  padding: 0 2px;
+}
+.build-feedback.ok { color: var(--success); }
+.build-feedback.err { color: var(--danger); }
+
+/* Quiz */
+.quiz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.quiz-score-text { font-size: 14px; color: var(--muted); }
+.qcard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+.q-num { font-size: 11px; color: var(--hint); margin-bottom: 6px; }
+.q-ar {
+  font-family: 'Noto Naskh Arabic', serif;
+  font-size: 20px;
+  direction: rtl;
+  text-align: right;
+  line-height: 1.8;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.q-speak { margin-bottom: 12px; }
+.q-opts { display: flex; flex-direction: column; gap: 7px; }
+.qopt {
+  font-family: 'Rubik', sans-serif;
+  font-size: 14px;
+  padding: 11px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s;
+}
+.qopt:active:not([disabled]) { background: var(--bg); }
+.qopt.ok { background: var(--success-bg); border-color: var(--seller); color: var(--seller); font-weight: 500; }
+.qopt.err { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+
+.qresult {
+  text-align: center;
+  padding: 3rem 1rem;
+  background: var(--card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.qresult-num { font-size: 48px; font-weight: 300; color: var(--accent); line-height: 1; margin-bottom: 6px; }
+.qresult-label { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+.qresult button {
+  font-family: 'Rubik', sans-serif;
+  font-size: 15px;
+  padding: 12px 28px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.hint-text {
+  font-size: 12px;
+  color: var(--hint);
+  text-align: center;
+  margin-bottom: 14px;
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="app-title">Арабский диалог — В магазине</div>
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('dialog',this)">Диалог</button>
+    <button class="tab" onclick="showTab('quiz',this)">Тест</button>
+    <button class="tab" onclick="showTab('build',this)">Собери фразу</button>
+    <button class="tab" onclick="showTab('cards',this)">Карточки</button>
+  </div>
+</div>
+
+<div class="content">
+  <div class="sec on" id="sec-dialog"><div id="dialog-lines"></div></div>
+
+  <div class="sec" id="sec-quiz">
+    <div class="quiz-header">
+      <div class="quiz-score-text" id="qscore"></div>
+    </div>
+    <div id="quiz-wrap"></div>
+  </div>
+
+  <div class="sec" id="sec-build"><div id="build-wrap"></div></div>
+
+  <div class="sec" id="sec-cards">
+    <div class="card-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="fc-prog" style="width:7%"></div></div>
+      <div class="fcard" onclick="flipCard()" id="fcard">
+        <div class="fcard-speaker" id="fc-spk-badge"></div>
+        <div class="fcard-ar" id="fc-ar"></div>
+        <div class="fcard-hint" id="fc-hint">нажмите, чтобы увидеть перевод</div>
+        <div class="fcard-tr" id="fc-tr" style="display:none"></div>
+        <div class="fcard-chips" id="fc-chips" style="display:none"></div>
+      </div>
+      <button class="speak-btn" id="fc-speak-btn" onclick="speakCard()" style="width:100%;padding:11px">Прослушать фразу</button>
+      <div class="card-controls">
+        <button onclick="prevCard()">← Назад</button>
+        <span class="card-ctr" id="fc-ctr">1 / 14</span>
+        <button onclick="nextCard()">Вперёд →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const D=[
+  {sp:"Продавец",ar:"أَهْلًا وَسَهْلًا",words:["Добро пожаловать","и","Приветствую"],tr:"Добро пожаловать / Приветствую"},
+  {sp:"Студент",ar:"أُرِيدُ مُعْجَمًا مِنْ فَضْلِكَ",words:["Я хочу","словарь","от","пожалуйста"],tr:"Я хочу словарь, пожалуйста"},
+  {sp:"Продавец",ar:"أَيَّ مُعْجَمٍ تُرِيدُ؟",words:["Какой","словарь","хочешь ты"],tr:"Какой словарь ты хочешь?"},
+  {sp:"Студент",ar:"أُرِيدُ الْمُعْجَمَ الْعَرَبِيَّ",words:["Я хочу","словарь","арабский"],tr:"Я хочу арабский словарь"},
+  {sp:"Продавец",ar:"تَفَضَّلِ الْمُعْجَمَ الْعَرَبِيَّ. وَمَاذَا تُرِيدُ أَيْضًا؟",words:["Возьми","словарь","арабский","и что","хочешь ты","также"],tr:"Возьми арабский словарь. И что ещё ты хочешь?"},
+  {sp:"Студент",ar:"أُرِيدُ كِتَابَ الْقِرَاءَةِ، وَكِتَابَ الْقَوَاعِدِ",words:["Я хочу","книгу","чтения","и","книгу","грамматики"],tr:"Я хочу книгу чтения и книгу грамматики"},
+  {sp:"Продавец",ar:"هَذَا كِتَابُ الْقِرَاءَةِ، وَهَذَا كِتَابُ الْقَوَاعِدِ",words:["Эта","книга","чтения","и","эта","книга","грамматики"],tr:"Эта — книга чтения, а эта — книга грамматики"},
+  {sp:"Студент",ar:"أُرِيدُ دَفْتَرًا وَقَلَمًا",words:["Я хочу","тетрадь","и","ручку"],tr:"Я хочу тетрадь и ручку"},
+  {sp:"Продавец",ar:"تَفَضَّلِ الدَّفْتَرَ وَالْقَلَمَ. هَلْ تُرِيدُ شَيْئًا آخَرَ؟",words:["Возьми","тетрадь","и","ручку","Разве","хочешь ты","что-то","другое"],tr:"Возьми тетрадь и ручку. Хочешь что-то ещё?"},
+  {sp:"Студент",ar:"لَا، وَشُكْرًا",words:["Нет","и","спасибо"],tr:"Нет, спасибо"},
+  {sp:"Продавец",ar:"الْمَطْلُوبُ ثَلَاثُونَ رِيَالًا",words:["К оплате","тридцать","риалов"],tr:"К оплате тридцать риалов"},
+  {sp:"Студент",ar:"مَاذَا تَقُولُ؟ ثَلَاثُونَ رِيَالًا!",words:["Что","говоришь ты","тридцать","риалов"],tr:"Что ты говоришь? Тридцать риалов!"},
+  {sp:"Продавец",ar:"نَعَمْ، ثَلَاثُونَ رِيَالًا",words:["Да","тридцать","риалов"],tr:"Да, тридцать риалов"},
+  {sp:"Студент",ar:"تَفَضَّلْ، هَذِهِ ثَلَاثُونَ رِيَالًا",words:["Возьми","эти","тридцать","риалов"],tr:"Возьми — вот тридцать риалов"}
+];
+
+function speak(text,btn){
+  if(!window.speechSynthesis){if(btn){btn.textContent='Звук недоступен';}return;}
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='ar-SA';u.rate=0.82;u.pitch=1;
+  if(btn){btn.classList.add('speaking');const orig=btn.textContent;btn.textContent='Звучит...';
+    u.onend=()=>{btn.classList.remove('speaking');btn.textContent=orig;};
+    u.onerror=()=>{btn.classList.remove('speaking');btn.textContent=orig;};}
+  window.speechSynthesis.speak(u);
+}
+
+function buildDialog(){
+  const c=document.getElementById('dialog-lines');
+  D.forEach((d,i)=>{
+    const isSeller=d.sp==="Продавец";
+    const div=document.createElement('div');div.className='line';
+    div.innerHTML=`
+<span class="spk-badge ${isSeller?'seller':'student'}">${d.sp}</span>
+<div class="ar">${d.ar}</div>
+<div class="chips">${d.words.map(w=>`<span class="chip">${w}</span>`).join('')}</div>
+<div class="tr-row">
+  <div class="tr-text hidden" id="tr${i}" onclick="toggleTr(${i})" data-text="${d.tr.replace(/"/g,'&quot;')}"></div>
+  <button class="speak-btn" onclick="speak(D[${i}].ar,this)">▶ слушать</button>
+</div>`;
+    c.appendChild(div);
+  });
+}
+
+function toggleTr(i){
+  const el=document.getElementById('tr'+i);
+  if(el.classList.contains('hidden')){el.classList.remove('hidden');el.classList.add('shown');el.textContent=el.dataset.text;}
+  else{el.classList.remove('shown');el.classList.add('hidden');el.textContent='';}
+}
+
+let ci=0,flipped=false;
+function showCard(){
+  flipped=false;
+  const d=D[ci];
+  const badge=document.getElementById('fc-spk-badge');
+  badge.textContent=d.sp;
+  badge.className='fcard-speaker '+(d.sp==='Продавец'?'seller':'student');
+  document.getElementById('fc-ar').textContent=d.ar;
+  document.getElementById('fc-hint').style.display='';
+  document.getElementById('fc-tr').style.display='none';
+  document.getElementById('fc-chips').style.display='none';
+  document.getElementById('fc-ctr').textContent=`${ci+1} / ${D.length}`;
+  document.getElementById('fc-prog').style.width=Math.round((ci+1)/D.length*100)+'%';
+}
+function flipCard(){
+  if(flipped)return;flipped=true;
+  const d=D[ci];
+  document.getElementById('fc-hint').style.display='none';
+  const tr=document.getElementById('fc-tr');tr.textContent=d.tr;tr.style.display='';
+  const wc=document.getElementById('fc-chips');
+  wc.innerHTML=d.words.map(w=>`<span class="chip">${w}</span>`).join('');wc.style.display='flex';
+}
+function speakCard(){speak(D[ci].ar,document.getElementById('fc-speak-btn'));}
+function nextCard(){ci=(ci+1)%D.length;showCard();}
+function prevCard(){ci=(ci-1+D.length)%D.length;showCard();}
+
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+let qi=[],qans=0,qcor=0;
+function buildQuiz(){
+  qi=shuffle([...D]).slice(0,8);qans=0;qcor=0;
+  document.getElementById('qscore').textContent='';
+  const c=document.getElementById('quiz-wrap');c.innerHTML='';
+  qi.forEach((d,idx)=>{
+    const wrongs=D.filter(x=>x.tr!==d.tr);
+    const opts=shuffle([d.tr,...shuffle(wrongs).slice(0,3).map(x=>x.tr)]);
+    const div=document.createElement('div');div.className='qcard';
+    const safetr=d.tr.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    div.innerHTML=`
+<div class="q-num">Вопрос ${idx+1} из 8</div>
+<div class="q-ar">${d.ar}</div>
+<button class="speak-btn q-speak" onclick="speak(D[${D.indexOf(d)}].ar,this)">▶ прослушать</button>
+<div class="q-opts">${opts.map(o=>`<button class="qopt" onclick="qAnswer(this,'${o.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}','${safetr}',${idx})">${o}</button>`).join('')}</div>`;
+    c.appendChild(div);
+  });
+}
+function qAnswer(btn,chosen,correct,idx){
+  const q=btn.closest('.qcard');
+  q.querySelectorAll('.qopt').forEach(b=>{b.disabled=true;if(b.textContent===correct)b.classList.add('ok');});
+  if(chosen===correct){btn.classList.add('ok');qcor++;}else btn.classList.add('err');
+  qans++;
+  document.getElementById('qscore').textContent=`Правильно: ${qcor} из ${qans}`;
+  if(qans===qi.length){
+    setTimeout(()=>{
+      const pct=Math.round(qcor/qi.length*100);
+      document.getElementById('quiz-wrap').innerHTML=`<div class="qresult">
+<div class="qresult-num">${qcor}/${qi.length}</div>
+<div class="qresult-label">${pct}% правильных ответов</div>
+<button onclick="buildQuiz()">Пройти снова</button></div>`;
+      document.getElementById('qscore').textContent='';
+    },700);
+  }
+}
+
+const BUILD_IDS=[0,2,4,5,7,8,9,10,11,13];
+function buildBuild(){
+  const c=document.getElementById('build-wrap');c.innerHTML='';
+  c.innerHTML='<p class="hint-text">Нажмите на слово чтобы поставить его. Нажмите в зоне — чтобы убрать.</p>';
+  BUILD_IDS.forEach(di=>{
+    const d=D[di];const pool=shuffle([...d.words]);
+    const isSeller=d.sp==="Продавец";
+    const div=document.createElement('div');div.className='build-card';
+    div.innerHTML=`
+<span class="spk-badge ${isSeller?'seller':'student'}" style="margin-bottom:10px;display:inline-block">${d.sp}</span>
+<div class="build-ar">${d.ar}</div>
+<div class="build-zone" id="bz${di}" data-correct="${d.words.join('||')}"></div>
+<div class="build-pool" id="bp${di}">${pool.map((w,wi)=>`<button class="bchip" id="bw${di}_${wi}" onclick="placeWord(${di},${wi},'${w.replace(/'/g,"\\'")}',this)">${w}</button>`).join('')}</div>
+<div class="build-actions">
+  <button class="check-btn" onclick="checkBuild(${di})">Проверить</button>
+  <button onclick="resetBuild(${di})">Сбросить</button>
+</div>
+<div class="build-feedback" id="bf${di}"></div>`;
+    c.appendChild(div);
+  });
+}
+function placeWord(di,wi,word,btn){
+  const zone=document.getElementById('bz'+di);
+  const chip=document.createElement('span');
+  chip.className='chip bchip in-zone';chip.textContent=word;chip.dataset.wi=wi;
+  chip.onclick=()=>{zone.removeChild(chip);document.getElementById('bw'+di+'_'+wi).classList.remove('hidden');};
+  zone.appendChild(chip);btn.classList.add('hidden');
+}
+function checkBuild(di){
+  const zone=document.getElementById('bz'+di);
+  const placed=[...zone.querySelectorAll('.bchip')].map(c=>c.textContent);
+  const correct=zone.dataset.correct.split('||');
+  const fb=document.getElementById('bf'+di);
+  if(JSON.stringify(placed)===JSON.stringify(correct)){fb.className='build-feedback ok';fb.textContent='✓ Верно!';}
+  else{fb.className='build-feedback err';fb.textContent='Не совсем — попробуйте ещё раз или сбросьте.';}
+}
+function resetBuild(di){
+  document.getElementById('bz'+di).innerHTML='';
+  document.getElementById('bp'+di).querySelectorAll('.bchip').forEach(b=>b.classList.remove('hidden'));
+  document.getElementById('bf'+di).textContent='';
+}
+
+function showTab(name,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('on');
+  btn.classList.add('active');
+  window.scrollTo(0,0);
+  if(name==='cards')showCard();
+  if(name==='quiz')buildQuiz();
+  if(name==='build')buildBuild();
+}
+
+buildDialog();
+</script>
+</body>
+</html>
